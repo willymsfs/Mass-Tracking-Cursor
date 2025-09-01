@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mass Intention Tracking System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-church"></i> Mass Intention Tracking System</h1>
+                <div class="header-info">
+                    <span id="current-date"></span>
+                    <span class="separator">|</span>
+                    <span id="priest-name">Fr. [Your Name]</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="nav-tab" data-tab="calendar">
+                <i class="fas fa-calendar-alt"></i> Calendar
+            </button>
+            <button class="nav-tab" data-tab="masses">
+                <i class="fas fa-list"></i> Mass Records
+            </button>
+            <button class="nav-tab" data-tab="reports">
+                <i class="fas fa-chart-bar"></i> Reports
+            </button>
+            <button class="nav-tab" data-tab="deceased">
+                <i class="fas fa-cross"></i> Deceased Members
+            </button>
+            <button class="nav-tab" data-tab="bulk-management">
+                <i class="fas fa-layer-group"></i> Bulk Mass Management
+            </button>
+            <button class="nav-tab" data-tab="settings">
+                <i class="fas fa-cog"></i> Settings
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Today's Mass -->
+                    <div class="card today-mass">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-day"></i> Today's Mass</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="today-mass-info">
+                                <div class="mass-type">Loading...</div>
+                                <div class="mass-details">
+                                    <span class="serial-number"></span>
+                                    <span class="intention"></span>
+                                </div>
+                                <button class="btn btn-primary" id="celebrate-mass">
+                                    <i class="fas fa-check"></i> Mark as Celebrated
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Progress -->
+                    <div class="card monthly-progress">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-check"></i> Monthly Progress</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-item">
+                                <label>Personal Masses (3/month)</label>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="personal-progress"></div>
+                                </div>
+                                <span id="personal-count">0/3</span>
+                            </div>
+                            <div class="progress-item">
+                                <label>Fixed Date Masses</label>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="fixed-progress"></div>
+                                </div>
+                                <span id="fixed-count">0/4</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Mass Progress -->
+                    <div class="card bulk-progress">
+                        <div class="card-header">
+                            <h3><i class="fas fa-layer-group"></i> Bulk Mass Progress</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="bulk-batches">
+                                <!-- Bulk batch progress will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card quick-actions">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-secondary" id="add-personal-mass">
+                                <i class="fas fa-plus"></i> Add Personal Mass
+                            </button>
+                            <button class="btn btn-secondary" id="view-upcoming">
+                                <i class="fas fa-eye"></i> View Upcoming
+                            </button>
+                            <button class="btn btn-secondary" id="export-data">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card recent-activity">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-masses">
+                                <!-- Recent mass celebrations will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts -->
+                    <div class="card alerts">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Alerts</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="alert-list">
+                                <!-- Alerts will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Tab -->
+            <div id="calendar" class="tab-content">
+                <div class="calendar-controls">
+                    <button class="btn btn-secondary" id="prev-month">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h2 id="calendar-title">January 2025</h2>
+                    <button class="btn btn-secondary" id="next-month">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- Calendar will be generated here -->
+                </div>
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-color fixed-date"></span>
+                        <span>Fixed Date Mass</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color personal-mass"></span>
+                        <span>Personal Mass</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color bulk-mass"></span>
+                        <span>Bulk Mass</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color deceased-mass"></span>
+                        <span>Deceased Member Mass</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mass Records Tab -->
+            <div id="masses" class="tab-content">
+                <div class="records-header">
+                    <h2>Mass Records</h2>
+                    <div class="records-actions">
+                        <button class="btn btn-primary" id="add-mass-btn">
+                            <i class="fas fa-plus"></i> Add Mass
+                        </button>
+                        <button class="btn btn-success" id="bulk-upload-btn">
+                            <i class="fas fa-upload"></i> Bulk Upload CSV
+                        </button>
+                        <button class="btn btn-info" id="download-template-btn">
+                            <i class="fas fa-download"></i> Download CSV Template
+                        </button>
+                        <button class="btn btn-secondary" id="export-csv-btn">
+                            <i class="fas fa-file-csv"></i> Export All CSV
+                        </button>
+                    </div>
+                    <div class="records-controls">
+                        <select id="year-filter">
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                            <option value="2019">2019</option>
+                            <option value="2018">2018</option>
+                        </select>
+                        <select id="month-filter">
+                            <option value="">All Months</option>
+                            <option value="0">January</option>
+                            <option value="1">February</option>
+                            <option value="2">March</option>
+                            <option value="3">April</option>
+                            <option value="4">May</option>
+                            <option value="5">June</option>
+                            <option value="6">July</option>
+                            <option value="7">August</option>
+                            <option value="8">September</option>
+                            <option value="9">October</option>
+                            <option value="10">November</option>
+                            <option value="11">December</option>
+                        </select>
+                        <input type="text" id="search-masses" placeholder="Search masses...">
+                    </div>
+                </div>
+                <div class="records-table-container">
+                    <table class="records-table" id="masses-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Serial No.</th>
+                                <th>Date of Receipt</th>
+                                <th>From Whom</th>
+                                <th>Intentions</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="masses-table-body">
+                            <!-- Mass records will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="reports-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Annual Summary</h3>
+                        </div>
+                        <div class="card-body">
+                            <select id="report-year">
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                            </select>
+                            <button class="btn btn-primary" id="generate-annual-report">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Deceased Members Report</h3>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-primary" id="generate-deceased-report">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="report-output">
+                    <!-- Generated reports will appear here -->
+                </div>
+            </div>
+
+            <!-- Deceased Members Tab -->
+            <div id="deceased" class="tab-content">
+                <div class="deceased-header">
+                    <h2>Deceased Members - Missionaries of St. Francis de Sales</h2>
+                    <div class="deceased-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-deceased">95</div>
+                            <div class="stat-label">Total Deceased (2016-2024)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="masses-celebrated">0</div>
+                            <div class="stat-label">Memorial Masses Celebrated</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="masses-pending">95</div>
+                            <div class="stat-label">Memorial Masses Pending</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="deceased-controls">
+                    <div class="filter-group">
+                        <select id="deceased-year-filter">
+                            <option value="">All Years</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                            <option value="2019">2019</option>
+                            <option value="2018">2018</option>
+                            <option value="2017">2017</option>
+                            <option value="2016">2016</option>
+                        </select>
+                        <select id="deceased-province-filter">
+                            <option value="">All Provinces</option>
+                            <option value="Visakhapatnam Province">Visakhapatnam Province</option>
+                            <option value="Pune Province">Pune Province</option>
+                            <option value="Nagpur Province">Nagpur Province</option>
+                            <option value="Franco-Swiss Province">Franco-Swiss Province</option>
+                            <option value="South-West Province">South-West Province</option>
+                            <option value="Southwest India Province">Southwest India Province</option>
+                            <option value="Guwahati Province">Guwahati Province</option>
+                            <option value="East Africa Province">East Africa Province</option>
+                            <option value="Dibrugarh Province">Dibrugarh Province</option>
+                        </select>
+                        <select id="deceased-status-filter">
+                            <option value="">All Status</option>
+                            <option value="celebrated">Mass Celebrated</option>
+                            <option value="pending">Mass Pending</option>
+                        </select>
+                        <input type="text" id="search-deceased" placeholder="Search by name...">
+                    </div>
+                    <div class="action-group">
+                        <button class="btn btn-primary" id="schedule-deceased-mass">
+                            <i class="fas fa-calendar-plus"></i> Schedule Memorial Mass
+                        </button>
+                        <button class="btn btn-secondary" id="export-deceased-list">
+                            <i class="fas fa-download"></i> Export List
+                        </button>
+                    </div>
+                </div>
+
+                <div class="deceased-table-container">
+                    <table class="deceased-table" id="deceased-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Name</th>
+                                <th>Death Date</th>
+                                <th>Province</th>
+                                <th>Memorial Mass</th>
+                                <th>Date Celebrated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deceased-table-body">
+                            <!-- Deceased members will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bulk Mass Management Tab -->
+            <div id="bulk-management" class="tab-content">
+                <div class="bulk-management-header">
+                    <h2>Bulk Mass Management</h2>
+                    <div class="bulk-summary">
+                        <div class="summary-card">
+                            <div class="summary-number" id="total-bulk-batches">9</div>
+                            <div class="summary-label">Total Batches</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-number" id="active-batch-name">-</div>
+                            <div class="summary-label">Currently Celebrating</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-number" id="total-bulk-remaining">0</div>
+                            <div class="summary-label">Total Remaining</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bulk-controls">
+                    <div class="control-group">
+                        <button class="btn btn-primary" id="add-bulk-batch-btn">
+                            <i class="fas fa-plus"></i> Add New Batch
+                        </button>
+                        <button class="btn btn-info" id="switch-batch-btn">
+                            <i class="fas fa-exchange-alt"></i> Switch Active Batch
+                        </button>
+                        <button class="btn btn-secondary" id="bulk-progress-report-btn">
+                            <i class="fas fa-chart-line"></i> Progress Report
+                        </button>
+                    </div>
+                    <div class="filter-group">
+                        <select id="bulk-year-filter">
+                            <option value="">All Years</option>
+                            <option value="2018">2018</option>
+                            <option value="2019">2019</option>
+                            <option value="2020">2020</option>
+                            <option value="2022">2022</option>
+                            <option value="2023">2023</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                        </select>
+                        <select id="bulk-source-filter">
+                            <option value="">All Sources</option>
+                            <option value="Province">Province</option>
+                            <option value="Generalate">Generalate</option>
+                        </select>
+                        <select id="bulk-status-filter">
+                            <option value="">All Status</option>
+                            <option value="active">Currently Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Not Started</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bulk-batches-container">
+                    <h3>Mass Batches (Ordered by Reception Date)</h3>
+                    <div class="batches-grid" id="batches-grid">
+                        <!-- Batch cards will be populated here -->
+                    </div>
+                </div>
+
+                <div class="current-month-bulk">
+                    <h3>Current Month Bulk Mass Celebrations</h3>
+                    <div class="month-bulk-summary" id="month-bulk-summary">
+                        <!-- Monthly bulk mass summary will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="settings-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Priest Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <label for="priest-name-input">Name:</label>
+                            <input type="text" id="priest-name-input" placeholder="Enter priest name">
+                            <button class="btn btn-primary" id="save-priest-name">Save</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Data Management</h3>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-secondary" id="backup-data">
+                                <i class="fas fa-download"></i> Backup Data
+                            </button>
+                            <button class="btn btn-secondary" id="restore-data">
+                                <i class="fas fa-upload"></i> Restore Data
+                            </button>
+                            <input type="file" id="restore-file" accept=".json" style="display: none;">
+                            <br><br>
+                            <button class="btn btn-warning" id="reinitialize-data">
+                                <i class="fas fa-refresh"></i> Reinitialize Data
+                            </button>
+                            <small style="display: block; margin-top: 0.5rem;">This will reload all pre-celebrated masses and personal intentions</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <div id="mass-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title">Add/Edit Mass</h3>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="mass-form">
+                        <input type="hidden" id="mass-id">
+                        <div class="form-group">
+                            <label for="mass-date">Date (DD-MM-YYYY):</label>
+                            <input type="text" id="mass-date" placeholder="DD-MM-YYYY" required>
+                            <small>Enter date in DD-MM-YYYY format</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="mass-type">Type:</label>
+                            <select id="mass-type" required>
+                                <option value="">Select Type</option>
+                                <option value="personal">Personal</option>
+                                <option value="fixed">Fixed Date</option>
+                                <option value="bulk">Bulk</option>
+                                <option value="deceased">Deceased Member</option>
+                                <option value="no_mass">No Mass (Good Friday)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mass-intention">Intention:</label>
+                            <input type="text" id="mass-intention" required>
+                        </div>
+                        <div class="form-group" id="serial-number-group" style="display: none;">
+                            <label for="mass-serial">Serial Number:</label>
+                            <input type="number" id="mass-serial" min="1">
+                        </div>
+                        <div class="form-group" id="batch-group" style="display: none;">
+                            <label for="mass-batch">Batch:</label>
+                            <select id="mass-batch">
+                                <option value="">Select Batch</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="deceased-member-group" style="display: none;">
+                            <label for="deceased-member">Deceased Member:</label>
+                            <select id="deceased-member">
+                                <option value="">Select Deceased Member</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mass-remarks">Remarks:</label>
+                            <textarea id="mass-remarks" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            <button type="button" class="btn btn-secondary" id="cancel-mass">Cancel</button>
+                            <button type="button" class="btn btn-danger" id="delete-mass-btn" style="display: none;">Delete</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Upload Modal -->
+        <div id="bulk-upload-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Bulk Upload CSV</h3>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="upload-instructions">
+                        <h4>CSV Format Instructions:</h4>
+                        <p>Your CSV file should have the following columns (in this exact order):</p>
+                        <ol>
+                            <li><strong>Date</strong> - Format: DD-MM-YYYY (e.g., 15-01-2024)</li>
+                            <li><strong>Type</strong> - One of: personal, bulk, deceased, fixed, no_mass</li>
+                            <li><strong>Intention</strong> - Mass intention text</li>
+                            <li><strong>Serial Number</strong> - For bulk masses only (leave empty for others)</li>
+                            <li><strong>Batch ID</strong> - For bulk masses only (e.g., batch_2024_01)</li>
+                            <li><strong>Deceased Member Name</strong> - For deceased masses only</li>
+                            <li><strong>Remarks</strong> - Optional remarks</li>
+                        </ol>
+                        <p><strong>Example:</strong></p>
+                        <pre>15-01-2024,personal,Gladwin's Birthday Mass,,,,"Birthday celebration"
+16-01-2024,bulk,Intentions of the Province,299,batch_2024_01,,"Province Mass"
+17-01-2024,deceased,Fr. John Doe - Memorial Mass,,,Fr. John Doe,"Memorial Mass"</pre>
+                    </div>
+                    <div class="upload-area">
+                        <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                        <button class="btn btn-primary" onclick="document.getElementById('csv-file-input').click()">
+                            <i class="fas fa-file-upload"></i> Select CSV File
+                        </button>
+                        <div id="file-info" style="margin-top: 1rem;"></div>
+                    </div>
+                    <div class="upload-actions" style="margin-top: 2rem;">
+                        <button class="btn btn-success" id="process-csv-btn" disabled>
+                            <i class="fas fa-cogs"></i> Process CSV
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeBulkUploadModal()">Cancel</button>
+                    </div>
+                    <div id="upload-results" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Bulk Batch Modal -->
+        <div id="bulk-batch-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add New Bulk Mass Batch</h3>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="bulk-batch-form">
+                        <div class="form-group">
+                            <label for="batch-reception-date">Reception Date (DD-MM-YYYY):</label>
+                            <input type="text" id="batch-reception-date" placeholder="DD-MM-YYYY" required>
+                            <small>Date when you received the mass intentions</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="batch-source">Source:</label>
+                            <select id="batch-source" required>
+                                <option value="">Select Source</option>
+                                <option value="Province">Province</option>
+                                <option value="Generalate">Generalate</option>
+                                <option value="Diocese">Diocese</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="batch-total-masses">Total Number of Masses:</label>
+                            <input type="number" id="batch-total-masses" min="1" max="1000" required>
+                            <small>Usually 100 for Generalate, 300 for Province</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="batch-description">Description:</label>
+                            <input type="text" id="batch-description" placeholder="e.g., Province Intentions - January 2025">
+                            <small>Optional description for this batch</small>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Add Batch</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeBulkBatchModal()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Switch Batch Modal -->
+        <div id="switch-batch-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Switch Active Batch</h3>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="switch-instructions">
+                        <p>Select which batch you want to celebrate next. The system will automatically follow reception order, but you can manually switch if needed.</p>
+                    </div>
+                    <div class="batch-selection" id="batch-selection">
+                        <!-- Available batches will be populated here -->
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" onclick="closeSwitchBatchModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
